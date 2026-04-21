@@ -27,11 +27,11 @@
           <div class="basic-info">
             <div class="info-header">
               <el-avatar :size="64" class="avatar">
-                {{ customer.name.charAt(0) }}
+                {{ customer.name && customer.name.charAt(0) }}
               </el-avatar>
               <div class="header-info">
-                <h3>{{ customer.name }}</h3>
-                <el-tag :type="getStatusType(customer.status)" effect="dark">
+                <h3>{{ customer.name || '加载中...' }}</h3>
+                <el-tag :type="getStatusType(customer.status)" effect="dark" v-if="customer.status && statusMap[customer.status]">
                   {{ statusMap[customer.status].label }}
                 </el-tag>
               </div>
@@ -84,11 +84,11 @@
                   <template #header>
                     <div class="record-header">
                       <div class="record-type">
-                        <el-tag :type="getFollowTypeColor(record.type)" effect="dark">
+                        <el-tag :type="getFollowTypeColor(record.type)" effect="dark" v-if="followTypeMap[record.type]">
                           <el-icon :size="14">
-                            <component :is="followTypeMap[record.type].icon" />
+                            <component :is="followTypeMap[record.type]?.icon" />
                           </el-icon>
-                          {{ followTypeMap[record.type].label }}
+                          {{ followTypeMap[record.type]?.label }}
                         </el-tag>
                         <span class="operator">{{ record.userName }}</span>
                       </div>
@@ -236,7 +236,18 @@ const route = useRoute()
 const router = useRouter()
 
 const customerId = computed(() => route.params.id)
-const customer = ref({})
+const customer = ref({
+  id: null,
+  name: '',
+  company: '',
+  position: '',
+  phone: '',
+  email: '',
+  status: 'potential',
+  lastFollowTime: '',
+  nextFollowTime: '',
+  remarks: ''
+})
 const followRecords = ref([])
 
 const editDialogVisible = ref(false)
